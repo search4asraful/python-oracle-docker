@@ -5,8 +5,8 @@ services:
     environment:
       - ORACLE_PASSWORD=oracle
     ports:
-      - "1521:1521"   # Oracle DB
-      - "5500:5500"   # Enterprise Manager Express
+      - "1521:1521" # Oracle DB
+      - "5500:5500" # Enterprise Manager Express
     healthcheck:
       test: ["CMD-SHELL", "echo 'SELECT 1 FROM dual;' | sqlplus -s system/oracle@localhost/FREEPDB1 || exit 1"]
       interval: 30s
@@ -16,6 +16,8 @@ services:
   python-app:
     build: .
     container_name: python-oracle-app
+    volumes:
+      - ./app.py:/app/app.py # Mount your local app.py into container
     depends_on:
       oracle-db:
         condition: service_healthy
