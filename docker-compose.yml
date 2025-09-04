@@ -5,19 +5,29 @@ services:
     environment:
       - ORACLE_PASSWORD=oracle
     ports:
-      - "1521:1521" # Oracle DB
-      - "5500:5500" # Enterprise Manager Express
+      - "1521:1521"   # Oracle DB
+      - "5500:5500"   # Enterprise Manager Express
+    volumes:
+      - oracle_data:/opt/oracle/oradata
     healthcheck:
       test: ["CMD-SHELL", "echo 'SELECT 1 FROM dual;' | sqlplus -s system/oracle@localhost/FREEPDB1 || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 10
 
-  python-app:
+  web-app:
     build: .
-    container_name: python-oracle-app
-    volumes:
-      - ./app.py:/app/app.py # Mount your local app.py into container
+    container_name: oracle-books-web
+    ports:
+      - "5000:5000"   # Flask web interface
     depends_on:
       oracle-db:
         condition: service_healthy
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+    volumes:
+      - ./templates:/app/templates  # Mount templates for development
+
+volumes:
+  oracle_data:

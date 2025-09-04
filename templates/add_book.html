@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Add Book - Oracle Books Management{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card fade-in">
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-plus-circle me-2"></i> Add New Book
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="addBookForm">
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-semibold">
+                                <i class="bi bi-book me-2"></i> Book Title *
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                                   placeholder="Enter book title" required maxlength="100">
+                            <div class="form-text d-flex justify-content-between">
+                                <span>Maximum 100 characters</span>
+                                <span id="titleCount" class="text-muted">100 remaining</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="author" class="form-label fw-semibold">
+                                <i class="bi bi-person me-2"></i> Author *
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="author" name="author" 
+                                   placeholder="Enter author name" required maxlength="100">
+                            <div class="form-text d-flex justify-content-between">
+                                <span>Maximum 100 characters</span>
+                                <span id="authorCount" class="text-muted">100 remaining</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="available" class="form-label fw-semibold">
+                                <i class="bi bi-toggle-on me-2"></i> Availability Status *
+                            </label>
+                            <select class="form-select form-select-lg" id="available" name="available" required>
+                                <option value="" disabled selected>Choose availability...</option>
+                                <option value="Y">✅ Available</option>
+                                <option value="N">❌ Not Available</option>
+                            </select>
+                            <div class="form-text">Is this book currently available for checkout?</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-3">
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary px-4 py-2">
+                                <i class="bi bi-arrow-left me-2"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 py-2">
+                                <i class="bi bi-save me-2"></i> Save Book
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Quick Add Examples -->
+            <div class="card mt-4 fade-in">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0">
+                        <i class="bi bi-lightbulb me-2"></i> Quick Add Examples
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="example-book p-3 border rounded-3 h-100 transition-all hover:bg-light hover:shadow-sm" 
+                                 style="cursor: pointer;" 
+                                 onclick="fillForm('Oracle Database 12c', 'Tom Kyte', 'Y')">
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                        <i class="bi bi-book text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <strong>Oracle Database 12c</strong>
+                                        <div class="small text-muted">by Tom Kyte</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="example-book p-3 border rounded-3 h-100 transition-all hover:bg-light hover:shadow-sm" 
+                                 style="cursor: pointer;" 
+                                 onclick="fillForm('Python Programming', 'John Doe', 'Y')">
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="bg-success bg-opacity-10 p-2 rounded me-3">
+                                        <i class="bi bi-code-slash text-success"></i>
+                                    </div>
+                                    <div>
+                                        <strong>Python Programming</strong>
+                                        <div class="small text-muted">by John Doe</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i> Click on any example to auto-fill the form
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function fillForm(title, author, available) {
+    document.getElementById('title').value = title;
+    document.getElementById('author').value = author;
+    document.getElementById('available').value = available;
+    
+    // Trigger input events to update character counts
+    document.getElementById('title').dispatchEvent(new Event('input'));
+    document.getElementById('author').dispatchEvent(new Event('input'));
+
+}
+
+// Form validation and character counting
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('addBookForm');
+    const titleInput = document.getElementById('title');
+    const authorInput = document.getElementById('author');
+    const titleCount = document.getElementById('titleCount');
+    const authorCount = document.getElementById('authorCount');
+    
+    // Real-time character count
+    titleInput.addEventListener('input', function() {
+        const remaining = 100 - this.value.length;
+        titleCount.textContent = `${remaining} remaining`;
+        titleCount.className = remaining < 10 ? 'text-danger fw-bold' : 'text-muted';
+    });
+    
+    authorInput.addEventListener('input', function() {
+        const remaining = 100 - this.value.length;
+        authorCount.textContent = `${remaining} remaining`;
+        authorCount.className = remaining < 10 ? 'text-danger fw-bold' : 'text-muted';
+    });
+    
+    // Form validation
+    form.addEventListener('submit', function(e) {
+        const title = titleInput.value.trim();
+        const author = authorInput.value.trim();
+        const available = document.getElementById('available').value;
+        
+        if (!title || !author || !available) {
+            e.preventDefault();
+            showNotification('Please fill in all required fields.', 'error');
+            return false;
+        }
+        
+        if (title.length > 100) {
+            e.preventDefault();
+            showNotification('Title must be 100 characters or less.', 'error');
+            return false;
+        }
+        
+        if (author.length > 100) {
+            e.preventDefault();
+            showNotification('Author name must be 100 characters or less.', 'error');
+            return false;
+        }
+    });
+});
+
+// Modern notification function instead of alert
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+    notification.style.zIndex = '1050';
+    notification.innerHTML = `
+        <i class="bi bi-${type === 'error' ? 'exclamation-circle' : 'check-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 150);
+    }, 5000);
+}
+</script>
+{% endblock %}
