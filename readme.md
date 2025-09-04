@@ -1,105 +1,203 @@
-# 🐍 Python + Oracle Database (Dockerized)
+# 🌐 Oracle Books Management - Web Interface
 
-[![Python](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
-[![Oracle XE](https://img.shields.io/badge/Oracle-21c%20XE-red.svg)](https://hub.docker.com/r/gvenzl/oracle-xe)
-[![Docker](https://img.shields.io/badge/Docker-Compose-green.svg)](https://docs.docker.com/compose/)
+A modern, responsive web application for managing books in an Oracle database using Flask, Bootstrap, and Docker.
 
-This project demonstrates how to connect **Python** with an **Oracle Database** using `cx_Oracle` / `oracledb`, all running inside **Docker**. It includes an **interactive CLI menu** (`app.py`) with terminal clearing for CRUD operations on a `books` table.
+## 📁 Project Structure
 
----
-
-## 📦 Features
-- Fully containerized using **Docker Compose**
-- Oracle Database XE 21c (via [gvenzl/oracle-xe](https://hub.docker.com/r/gvenzl/oracle-xe))
-- Python with `cx_Oracle` / `oracledb` + Oracle Instant Client
-- Interactive CLI for CRUD operations:
-  - Insert books
-  - Query books (shows "No books found" if empty)
-  - Update book availability
-  - Delete books
-  - Exit
-- Clears terminal after each input for better readability
-- Live code updates using Docker volume mount (no rebuild required for `app.py` changes)
-
----
+```
+python-oracle-docker/
+├── Dockerfile                    # Updated with Flask
+├── docker-compose.yml           # Updated with web port mapping
+├── app.py                      # Flask web application
+├── templates/                  # HTML templates directory
+│   ├── base.html              # Base template with navigation
+│   ├── index.html             # Main books listing page
+│   ├── add_book.html          # Add new book form
+│   └── edit_book.html         # Edit existing book form
+└── README.md                  # This file
+```
 
 ## 🚀 Getting Started
 
-### 1️⃣ Clone this repo
+### 1️⃣ Clone and Setup
 ```bash
 git clone https://github.com/search4asraful/python-oracle-docker.git
 cd python-oracle-docker
 ```
 
-### 2️⃣ Build the images
+### 2️⃣ Build and Start Services
 ```bash
+# Build the images
 docker compose build
-```
 
-### 3️⃣ Run the database (background)
-```bash
+# Start Oracle database in background
 docker compose up -d oracle-db
+
+# Wait for database to be ready (check logs)
+docker compose logs -f oracle-db
+
+# Start the web application
+docker compose up -d web-app
 ```
 
-### 4️⃣ Run the Python script interactively
-```bash
-docker compose run --rm -it python-app
-```
-- `-it` allows interactive CLI input.
-- The menu lets you insert, query, update, delete books dynamically.
-- The screen is cleared after each input for a clean interface.
+### 3️⃣ Access the Web Interface
+Open your browser and go to:
+- **Main Application**: http://localhost:5000
+- **Oracle Enterprise Manager**: http://localhost:5500/em (user: system, password: oracle)
 
-### 5️⃣ Stop everything
+### 4️⃣ Initialize Database
+Click on **"Reset DB"** in the navigation menu or visit http://localhost:5000/init to create the books table.
+
+## 🎯 Features
+
+### 📱 Responsive Web Interface
+- **Modern Bootstrap 5 Design**: Professional, mobile-friendly interface
+- **Real-time Statistics**: Dashboard showing total, available, and unavailable books
+- **Interactive Forms**: Form validation and user feedback
+- **Flash Messages**: Success/error notifications with auto-dismiss
+
+### 🔧 CRUD Operations
+- **📖 View Books**: Paginated list with search and filter options
+- **➕ Add Books**: Form with validation and quick-fill examples
+- **✏️ Edit Books**: In-place editing with current data display
+- **🗑️ Delete Books**: Confirmation dialogs for safe deletion
+
+### 🛡️ Error Handling
+- **Database Connection**: Graceful handling of connection failures
+- **Input Validation**: Client and server-side validation
+- **User Feedback**: Clear error messages and success confirmations
+
+## 🌟 Web Interface Screenshots
+
+### Main Dashboard
+- Clean, modern interface showing book statistics
+- Responsive card layout with gradient backgrounds
+- Quick action buttons and navigation
+
+### Add/Edit Forms
+- User-friendly forms with real-time validation
+- Character count indicators
+- Quick-fill examples for faster data entry
+
+### Books Table
+- Professional table design with hover effects
+- Status badges (Available/Unavailable)
+- Action buttons for edit/delete operations
+
+## 📡 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | Main books listing page |
+| GET | `/add` | Add new book form |
+| POST | `/add` | Submit new book data |
+| GET | `/edit/<id>` | Edit book form |
+| POST | `/edit/<id>` | Update book data |
+| GET | `/delete/<id>` | Delete book (with confirmation) |
+| GET | `/init` | Initialize database tables |
+| GET | `/health` | API health check |
+
+## 🔧 Development Commands
+
 ```bash
+# View application logs
+docker compose logs -f web-app
+
+# View database logs
+docker compose logs -f oracle-db
+
+# Restart web application only
+docker compose restart web-app
+
+# Stop all services
 docker compose down
+
+# Stop and remove volumes (fresh start)
+docker compose down -v
 ```
+
+## 🎨 Customization
+
+### Styling
+- Edit `templates/base.html` to modify the overall theme
+- CSS variables for easy color scheme changes
+- Bootstrap 5 utilities for rapid customization
+
+### Database Schema
+Modify the table structure in `app.py`:
+```python
+cursor.execute("""
+CREATE TABLE books (
+    id NUMBER GENERATED BY DEFAULT AS IDENTITY,
+    title VARCHAR2(100),
+    author VARCHAR2(100),
+    available CHAR(1),
+    -- Add more columns here
+    PRIMARY KEY (id)
+)
+""")
+```
+
+## 🌐 Production Deployment
+
+### Environment Variables
+```bash
+export FLASK_ENV=production
+export ORACLE_USER=your_user
+export ORACLE_PASSWORD=your_password
+export ORACLE_HOST=your_host
+```
+
+### Docker Production Build
+```dockerfile
+# Use production WSGI server
+RUN pip install gunicorn
+
+# Run with Gunicorn
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
+```
+
+## 🔍 Troubleshooting
+
+### Common Issues
+
+1. **Database Connection Failed**
+   - Check if Oracle container is running: `docker compose ps`
+   - Verify Oracle logs: `docker compose logs oracle-db`
+   - Wait for healthcheck to pass (can take 2-3 minutes)
+
+2. **Web Interface Not Loading**
+   - Check Flask container logs: `docker compose logs web-app`
+   - Verify port 5000 is not in use: `netstat -an | grep 5000`
+
+3. **Template Not Found**
+   - Ensure templates directory exists and contains all HTML files
+   - Check file permissions and mounting in docker-compose.yml
+
+### Port Configuration
+
+If port 5000 is already in use, change it in `docker-compose.yml`:
+```yaml
+ports:
+  - "8080:5000"  # Use port 8080 instead
+```
+
+## 📝 License
+
+MIT License - feel free to use and modify for your projects.
 
 ---
 
-## 📂 Project Structure
-```
-python-oracle-docker/
-├── Dockerfile           # Python app image (with Oracle Instant Client)
-├── docker-compose.yml   # Defines Oracle DB + Python app services (with volume mount for live app.py)
-└── app.py               # Interactive CLI for CRUD operations
-```
+## 🎉 Features Overview
 
----
+This web interface transforms the command-line Oracle database operations into a full-featured web application with:
 
-## 📝 Sample Output
+- **Professional UI/UX** with Bootstrap 5
+- **Responsive design** that works on all devices  
+- **Real-time form validation** with visual feedback
+- **Interactive dashboard** with statistics and quick actions
+- **Error handling** with user-friendly messages
+- **RESTful endpoints** for API integration
+- **Docker containerization** for easy deployment
 
-```
-Choose operation:
-1. Insert book
-2. Query books
-3. Update book availability
-4. Delete book
-5. Exit
-
-Enter choice (1-5): 2
-
-📖 No books found!
-
-Enter choice (1-5): 1
-Title: Oracle with Python
-Author: Shahin Shaukat
-Available (Y/N): Y
-✅ Book inserted!
-
-Enter choice (1-5): 2
-📖 Books in database:
-(1, 'Oracle with Python', 'Shahin Shaukat', 'Y')
-```
-
----
-
-## ⚠️ Notes
-- Default Oracle DB password is set to `oracle` (see `docker-compose.yml`).
-- Use Docker volume mount for `app.py` to update your code live without rebuilding.
-- Tested with Docker Compose v2 (no `version:` key required).
-- If querying an empty table, the CLI shows **“No books found!”**.
-
----
-
-## 📜 License
-MIT License — feel free to use and modify.
+Perfect for learning Oracle database operations, Flask web development, and Docker containerization!

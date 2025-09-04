@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}Edit Book - Oracle Books Management{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-12 col-lg-8 col-md-6">
+            <div class="card fade-in">
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil-square me-2"></i> Edit Book #{{ book[0] }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="editBookForm">
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-semibold">
+                                <i class="bi bi-book me-2"></i> Book Title *
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                                   value="{{ book[1] }}" placeholder="Enter book title" 
+                                   required maxlength="100">
+                            <div class="form-text d-flex justify-content-between">
+                                <span>Maximum 100 characters</span>
+                                <span id="titleCount" class="text-muted">100 remaining</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="author" class="form-label fw-semibold">
+                                <i class="bi bi-person me-2"></i> Author *
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="author" name="author" 
+                                   value="{{ book[2] }}" placeholder="Enter author name" 
+                                   required maxlength="100">
+                            <div class="form-text d-flex justify-content-between">
+                                <span>Maximum 100 characters</span>
+                                <span id="authorCount" class="text-muted">100 remaining</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="available" class="form-label fw-semibold">
+                                <i class="bi bi-toggle-on me-2"></i> Availability Status *
+                            </label>
+                            <select class="form-select form-select-lg" id="available" name="available" required>
+                                <option value="" disabled>Choose availability...</option>
+                                <option value="Y" {% if book[3] == 'Y' %}selected{% endif %}>✅ Available</option>
+                                <option value="N" {% if book[3] == 'N' %}selected{% endif %}>❌ Not Available</option>
+                            </select>
+                            <div class="form-text">Is this book currently available for checkout?</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-3">
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary px-4 py-2">
+                                <i class="bi bi-arrow-left me-2"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning px-4 py-2">
+                                <i class="bi bi-save me-2"></i> Update Book
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Current Book Info -->
+            <div class="card mt-4 fade-in">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i> Current Book Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                                <div class="bg-primary bg-opacity-10 p-3 rounded me-3">
+                                    <i class="bi bi-upc-scan text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Book ID</div>
+                                    <div class="fw-bold">#{{ book[0] }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                                <div class="bg-success bg-opacity-10 p-3 rounded me-3">
+                                    <i class="bi bi-book text-success fs-4"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Title</div>
+                                    <div class="fw-bold">{{ book[1] }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                                <div class="bg-info bg-opacity-10 p-3 rounded me-3">
+                                    <i class="bi bi-person text-info fs-4"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Author</div>
+                                    <div class="fw-bold">{{ book[2] }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                                <div class="bg-{% if book[3] == 'Y' %}success{% else %}danger{% endif %} bg-opacity-10 p-3 rounded me-3">
+                                    <i class="bi bi-{% if book[3] == 'Y' %}check-circle{% else %}x-circle{% endif %} text-{% if book[3] == 'Y' %}success{% else %}danger{% endif %} fs-4"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Status</div>
+                                    <div class="fw-bold">
+                                        {% if book[3] == 'Y' %}
+                                            <span class="status-available">Available</span>
+                                        {% else %}
+                                            <span class="status-unavailable">Unavailable</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Danger Zone -->
+            <div class="card mt-4 border border-danger fade-in">
+                <div class="card-header bg-danger bg-opacity-10 border-0 py-3">
+                    <h6 class="mb-0 text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i> Danger Zone
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold">Delete this book</h6>
+                            <p class="text-muted mb-0">
+                                Once you delete this book, there is no going back. Please be certain.
+                            </p>
+                        </div>
+                        <a href="{{ url_for('delete_book', book_id=book[0]) }}" 
+                           class="btn btn-outline-danger text-nowrap"
+                           onclick="return confirmDelete()">
+                            <i class="bi bi-trash me-2"></i> Delete Book
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validation and character counting
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('editBookForm');
+    const titleInput = document.getElementById('title');
+    const authorInput = document.getElementById('author');
+    const titleCount = document.getElementById('titleCount');
+    const authorCount = document.getElementById('authorCount');
+    
+    // Initialize character counts
+    updateCharacterCount(titleInput, titleCount);
+    updateCharacterCount(authorInput, authorCount);
+    
+    // Real-time character count
+    titleInput.addEventListener('input', function() {
+        updateCharacterCount(this, titleCount);
+    });
+    
+    authorInput.addEventListener('input', function() {
+        updateCharacterCount(this, authorCount);
+    });
+    
+    // Form validation
+    form.addEventListener('submit', function(e) {
+        const title = titleInput.value.trim();
+        const author = authorInput.value.trim();
+        const available = document.getElementById('available').value;
+        
+        if (!title || !author || !available) {
+            e.preventDefault();
+            showNotification('Please fill in all required fields.', 'error');
+            return false;
+        }
+        
+        if (title.length > 100) {
+            e.preventDefault();
+            showNotification('Title must be 100 characters or less.', 'error');
+            return false;
+        }
+        
+        if (author.length > 100) {
+            e.preventDefault();
+            showNotification('Author name must be 100 characters or less.', 'error');
+            return false;
+        }
+    });
+});
+
+function updateCharacterCount(input, counter) {
+    const remaining = 100 - input.value.length;
+    counter.textContent = `${remaining} remaining`;
+    counter.className = remaining < 10 ? 'text-danger fw-bold' : 'text-muted';
+}
+
+// Modern confirmation for delete
+function confirmDelete() {
+    const bookTitle = document.getElementById('title').value;
+    return confirm(`Are you sure you want to delete "${bookTitle}"? This action cannot be undone!`);
+}
+
+// Modern notification function instead of alert
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+    notification.style.zIndex = '1050';
+    notification.innerHTML = `
+        <i class="bi bi-${type === 'error' ? 'exclamation-circle' : 'check-circle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 150);
+    }, 5000);
+}
+</script>
+{% endblock %}
