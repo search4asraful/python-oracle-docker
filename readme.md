@@ -43,7 +43,6 @@ docker compose up -d web-app
 ### 3️⃣ Access the Web Interface
 Open your browser and go to:
 - **Main Application**: http://localhost:5000
-- **Oracle Enterprise Manager**: http://localhost:5500/em (user: system, password: oracle)
 
 ### 4️⃣ Initialize Database
 Click on **"Reset DB"** in the navigation menu or visit http://localhost:5000/init to create the books table.
@@ -136,25 +135,6 @@ CREATE TABLE books (
     PRIMARY KEY (id)
 )
 """)
-```
-
-## 🌐 Production Deployment
-
-### Environment Variables
-```bash
-export FLASK_ENV=production
-export ORACLE_USER=your_user
-export ORACLE_PASSWORD=your_password
-export ORACLE_HOST=your_host
-```
-
-### Docker Production Build
-```dockerfile
-# Use production WSGI server
-RUN pip install gunicorn
-
-# Run with Gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
 ```
 
 ## 🔍 Troubleshooting
